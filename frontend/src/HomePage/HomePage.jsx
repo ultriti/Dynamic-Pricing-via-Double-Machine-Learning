@@ -143,11 +143,8 @@ function HomePage() {
             {/* Uplift Chart Placeholder */}
             <div style={{ backgroundColor: '#ffffff', padding: '24px', borderRadius: '12px', border: '1px solid #e2e8f0', boxShadow: '0 1px 3px rgba(0,0,0,0.05)', height: '400px', display: 'flex', flexDirection: 'column' }}>
               <h3 style={{ margin: '0 0 16px 0', fontSize: '16px', fontWeight: '700', color: '#1e293b' }}>Uplift Curve Analysis</h3>
-              <div style={{ flex: 1, backgroundColor: '#f8fafc', borderRadius: '8px', border: '1px dashed #cbd5e1', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#94a3b8' }}>
-                [ Your Plotly Uplift Chart Renders Here ]
-              </div>
+              <UpliftChart />
             </div>
-
           </div>
 
           {/* RIGHT COLUMN (Budget & Table) */}

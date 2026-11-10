@@ -11,14 +11,8 @@ import ChartCard from "./ChartCard";
 import { EmptyState } from "./Feedback";
 
 function UpliftChart({ customers }) {
-  // If customers is missing, use this fake data to show the chart
-  // Fake data that looks like a real ITE distribution (Centered around 0)
-  const defaultEstimates = [
-    -0.8, -0.5, -0.2, -0.1, 0.0, 0.1, 0.2, 0.3,
-    0.4, 0.5, 0.5, 0.6, 0.7, 0.8, 0.9, 1.0, 1.2
-  ]; const estimates = (customers && customers.length > 0)
-    ? customers.map((customer) => Number(customer.ite)).filter(Number.isFinite)
-    : defaultEstimates;
+  const estimates = (customers || []).map((customer) => Number(customer.ite))
+    .filter(Number.isFinite);
   if (!estimates.length) {
     return <ChartCard title="Estimated ITE distribution"><EmptyState title="No valid model estimates" /></ChartCard>;
   }

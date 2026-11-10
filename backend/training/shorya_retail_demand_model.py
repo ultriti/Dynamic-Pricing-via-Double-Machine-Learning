@@ -1,4 +1,3 @@
-
 from pathlib import Path
 import joblib
 
@@ -79,6 +78,8 @@ def main():
     ]
 
     df = df.dropna(subset=["quantity_lag_1"]).copy()
+    if df["daily_quantity"].isna().any():
+        raise ValueError("Target column 'daily_quantity' contains missing values.")
     if df.empty:
         raise ValueError("No usable rows remain after removing missing lag values.")
 

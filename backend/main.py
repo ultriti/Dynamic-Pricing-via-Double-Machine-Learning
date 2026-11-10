@@ -6,6 +6,7 @@ from uuid import UUID, uuid4
 from datetime import datetime, timezone
 import json
 import logging
+from typing import Optional
 
 import joblib
 import numpy as np
@@ -82,8 +83,8 @@ def archive_campaign_report():
 def archive_campaign_scores(
     offset: int = Query(default=0, ge=0),
     limit: int = Query(default=50, ge=1, le=500),
-    minimum_effect: float | None = None,
-    query: str | None = None,
+    minimum_effect: Optional[float] = None,
+    query: Optional[str] = None,
 ):
     scores_path = ARCHIVE_REPORT_DIR / "archive_campaign_18_scores.csv"
     if not scores_path.is_file():
@@ -338,18 +339,18 @@ def validate_model_dataset(
 
 class SegmentAllocationLimit(BaseModel):
     min_customers: int = Field(default=0, ge=0)
-    max_customers: int | None = Field(default=None, ge=0)
+    max_customers: Optional[int] = Field(default=None, ge=0)
 
 
 class AllocationRequest(BaseModel):
     dataset_id: str = Field(min_length=1)
     budget: float = Field(gt=0)
-    intervention_cost: float | None = Field(default=None, gt=0)
-    intervention_cost_column: str | None = None
-    max_customers: int | None = Field(default=None, ge=0)
+    intervention_cost: Optional[float] = Field(default=None, gt=0)
+    intervention_cost_column: Optional[str] = None
+    max_customers: Optional[int] = Field(default=None, ge=0)
     min_customers: int = Field(default=0, ge=0)
-    customer_id_column: str | None = None
-    segment_column: str | None = None
+    customer_id_column: Optional[str] = None
+    segment_column: Optional[str] = None
     segment_limits: dict[str, SegmentAllocationLimit] = Field(default_factory=dict)
 
 
@@ -1274,8 +1275,8 @@ def get_allocation_result(
     offset: int = Query(default=0, ge=0),
     limit: int = Query(default=50, ge=1, le=500),
     selected_only: bool = False,
-    query: str | None = None,
-    segment: str | None = None,
+    query: Optional[str] = None,
+    segment: Optional[str] = None,
     sort_by: str = "predicted_ite",
     sort_direction: str = "desc",
 ):

@@ -1,4 +1,5 @@
 from pathlib import Path
+from typing import Optional
 
 import joblib
 import pandas as pd
@@ -83,7 +84,7 @@ MODEL_CATEGORY_CODES = {
 
 
 def load_dataset(
-    dataset_id: str | None = None,
+    dataset_id: Optional[str] = None,
 ) -> tuple[str, pd.DataFrame]:
     """
     Load a dataset by ID if provided.

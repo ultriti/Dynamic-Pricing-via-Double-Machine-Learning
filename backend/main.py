@@ -1,4 +1,9 @@
 from __future__ import annotations
+import os
+import tempfile
+if "MPLCONFIGDIR" not in os.environ:
+    os.environ["MPLCONFIGDIR"] = tempfile.gettempdir()
+
 from typing import Optional
 from io import BytesIO
 from pathlib import Path
@@ -27,6 +32,9 @@ from archive_campaign import (
 )
 from budget_optimization import optimize_allocation
 from dowhy_compat import load_causal_model
+from propensity_matching import run_propensity_score_matching
+from pricing_engine import optimize_multi_discount_pricing, classify_causal_segments
+from drift_detector import detect_dataset_drift
 
 # ---------------------------
 # Paths and application setup

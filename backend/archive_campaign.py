@@ -551,6 +551,8 @@ def _unobserved_confounder_sensitivity(
         ),
     }
 
+# ---------------------
+# train the model 
 
 def train_archive_campaign_model(
     archive_dir: Path = ARCHIVE_DIR, persist: bool = True

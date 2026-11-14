@@ -3,6 +3,7 @@ from __future__ import annotations
 import numpy as np
 import pandas as pd
 from fastapi import APIRouter, File, HTTPException, Query, UploadFile
+from fastapi.encoders import jsonable_encoder
 from typing import Optional
 
 from config.constants import CAUSAL_REQUIRED_COLUMNS, HILLSTROM_COLUMNS

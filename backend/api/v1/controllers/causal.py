@@ -16,6 +16,8 @@ from config.settings import MODEL_PATH, MODEL_VERSIONS_DIR
 from services.causal import train_dml_analysis
 from services.dowhy_compat import load_causal_model
 from services.application import check_hillstrom_schema, load_dataset, prepare_hillstrom_comparison
+from services.propensity import run_propensity_score_matching
+from api.v1.schemas.propensity import PropensityMatchingRequest
 from utils.general_helper import json_records
 
 
@@ -236,3 +238,42 @@ def train_causal_model(dataset_id: str = Query(...)):
         "model_version": version_id,
         **result,
     }
+
+
+@router.post("/causal/propensity-matching")
+def propensity_score_matching(request: PropensityMatchingRequest):
+    """
+    Simulate a randomized A/B test on historical observational data
+    using 1:1 Nearest-Neighbor Propensity Score Matching with caliper.
+    Returns standardized mean difference (SMD) balance diagnostics and true causal ATE.
+    """
+    resolved_id, df = load_dataset(request.dataset_id)
+    features = request.feature_columns or DEFAULT_FEATURE_COLUMNS
+
+    # Ensure binary treatment
+    if request.treatment_column == "segment":
+        prepared = prepare_hillstrom_comparison(df)
+        treatment_col = "email_treatment"
+    else:
+        prepared = df.copy()
+        treatment_col = request.treatment_column
+
+    try:
+        matching_results = run_propensity_score_matching(
+            df=prepared,
+            feature_columns=features,
+            treatment_column=treatment_col,
+            outcome_column=request.outcome_column,
+            caliper_std=request.caliper_std,
+            max_matches=request.max_matches,
+        )
+        return {
+            "dataset_id": resolved_id,
+            **matching_results,
+        }
+    except Exception as exc:
+        raise HTTPException(
+            status_code=500,
+            detail=f"Propensity score matching pipeline failed: {exc}",
+        )
+

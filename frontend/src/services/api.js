@@ -163,3 +163,19 @@ export const fetchArchiveCampaignScores = async ({
       params: { offset, limit, minimum_effect: minimumEffect, query },
     })
   ).data;
+
+export const fetchPropensityMatching = async (payload = {}) =>
+  (await api.post("/api/v1/causal/propensity-matching", payload)).data;
+
+export const optimizeDynamicPricing = async (payload) =>
+  (await api.post("/api/v1/pricing/optimize", payload)).data;
+
+export const fetchPricingQuadrants = async () =>
+  (await api.get("/api/v1/pricing/quadrants")).data;
+
+export const checkDataDrift = async (datasetId) =>
+  (await api.get("/api/v1/drift/check", { params: { dataset_id: datasetId } })).data;
+
+export const detectDataDrift = async (payload) =>
+  (await api.post("/api/v1/drift/detect", payload)).data;
+

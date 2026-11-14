@@ -3,6 +3,7 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Optional
 
+import warnings
 import joblib
 import pandas as pd
 from fastapi import HTTPException
@@ -156,7 +157,9 @@ def load_model():
             detail=f"Saved model not found at: {model_path}",
         )
     try:
-        saved = joblib.load(model_path)
+        with warnings.catch_warnings():
+            warnings.simplefilter("ignore")
+            saved = joblib.load(model_path)
     except Exception as exc:
         raise HTTPException(status_code=500, detail=f"Could not load model: {exc}")
 

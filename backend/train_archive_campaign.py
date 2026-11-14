@@ -1,6 +1,6 @@
 import json
 
-from archive_campaign import train_archive_campaign_model
+from services.archive_campaign import train_archive_campaign_model
 
 
 if __name__ == "__main__":

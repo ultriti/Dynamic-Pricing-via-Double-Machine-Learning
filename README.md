@@ -128,7 +128,7 @@ Every successful DML training run writes a separate pair of files under `backend
 - `causal_forest_<version>.joblib`: fitted EconML estimator, fitted preprocessing pipeline, feature names/order, and metadata.
 - `causal_forest_<version>.json`: human-readable model metadata sidecar.
 
-Metadata includes the version and training time, dataset ID, feature names/order and source dtypes, treatment/outcome definitions, model type, training configuration, and evaluation metrics. `/api/model/list` reports available versions and `/api/model/info` reports the active version's metadata.
+Metadata includes the version and training time, dataset ID, feature names/order and source dtypes, treatment/outcome definitions, model type, training configuration, and evaluation metrics. `/api/v1/model/list` reports available versions and `/api/v1/model/info` reports the active version's metadata.
 
 The active model is the newest versioned bundle. Inference and allocation require the requested dataset ID to match the model's training dataset and validate the treatment, outcome, feature names/order, and feature dtypes. A model trained on a different upload is rejected; retrain for that dataset before scoring it. Older legacy model files without compatibility metadata cannot pass these checks.
 
@@ -141,32 +141,32 @@ All routes are documented interactively at `http://localhost:8000/docs`. Dataset
 | Method | Endpoint | Purpose |
 | --- | --- | --- |
 | GET | `/` | API welcome and active model filename |
-| GET | `/api/health` | Health check |
-| POST | `/api/dataset/upload` | Validate and store any CSV |
-| GET | `/api/dataset/list` | List uploaded datasets |
-| GET | `/api/dataset/inspect?dataset_id=...` | Preview rows, column types, missing counts, and Hillstrom compatibility |
-| GET | `/api/dataset/preview?dataset_id=...` | Generic first-10-row preview |
-| GET | `/api/dataset/filter?dataset_id=...&column=...&values=...` | Filter by one or more exact categorical values; paginated |
-| GET | `/api/dataset/summary?dataset_id=...` | Dataset-level descriptive metrics |
-| GET | `/api/dataset/columns?dataset_id=...` | Descriptive column statistics |
-| GET | `/api/dataset/value-counts/{column}?dataset_id=...` | Value counts, including missing values |
-| GET | `/api/dataset/distribution/{column}?dataset_id=...` | Numeric histogram or categorical distribution |
-| GET | `/api/dataset/correlation?dataset_id=...` | Numeric feature correlation matrix |
-| GET | `/api/dataset/scatter?dataset_id=...&x=...&y=...` | Sampled numeric scatter data |
-| GET | `/api/causal/dag` | Hillstrom demonstration graph and assumptions note |
-| GET | `/api/causal/identify?dataset_id=...` | DoWhy identification for the Hillstrom contrast |
-| POST | `/api/causal/train?dataset_id=...` | Fit DML, evaluate held-out uplift, score customers, and save a model version |
-| GET | `/api/model/status` | Active model status |
-| GET | `/api/model/list` | List versioned models and metadata |
-| GET | `/api/model/info` | Active model type, dataset, treatment, outcome, and feature metadata |
-| GET | `/api/model/ite?dataset_id=...` | Estimate effects for the compatible active dataset |
-| GET | `/api/model/uplift-data?dataset_id=...` | Return scores and observed data for the compatible active dataset |
-| POST | `/api/allocation/optimize` | Optimize and persist a binary allocation |
-| GET | `/api/allocation/{allocation_id}` | Retrieve, filter, sort, and paginate prescription rows |
-| GET | `/api/allocation/{allocation_id}/export` | Download the full prescription CSV |
-| POST | `/api/archive-campaign/train` | Run the separate local retail archive analysis |
-| GET | `/api/archive-campaign/report` | Read the saved archive-campaign report |
-| GET | `/api/archive-campaign/scores` | Filter and page through archive-campaign scores |
+| GET | `/api/v1/health` | Health check |
+| POST | `/api/v1/dataset/upload` | Validate and store any CSV |
+| GET | `/api/v1/dataset/list` | List uploaded datasets |
+| GET | `/api/v1/dataset/inspect?dataset_id=...` | Preview rows, column types, missing counts, and Hillstrom compatibility |
+| GET | `/api/v1/dataset/preview?dataset_id=...` | Generic first-10-row preview |
+| GET | `/api/v1/dataset/filter?dataset_id=...&column=...&values=...` | Filter by one or more exact categorical values; paginated |
+| GET | `/api/v1/dataset/summary?dataset_id=...` | Dataset-level descriptive metrics |
+| GET | `/api/v1/dataset/columns?dataset_id=...` | Descriptive column statistics |
+| GET | `/api/v1/dataset/value-counts/{column}?dataset_id=...` | Value counts, including missing values |
+| GET | `/api/v1/dataset/distribution/{column}?dataset_id=...` | Numeric histogram or categorical distribution |
+| GET | `/api/v1/dataset/correlation?dataset_id=...` | Numeric feature correlation matrix |
+| GET | `/api/v1/dataset/scatter?dataset_id=...&x=...&y=...` | Sampled numeric scatter data |
+| GET | `/api/v1/causal/dag` | Hillstrom demonstration graph and assumptions note |
+| GET | `/api/v1/causal/identify?dataset_id=...` | DoWhy identification for the Hillstrom contrast |
+| POST | `/api/v1/causal/train?dataset_id=...` | Fit DML, evaluate held-out uplift, score customers, and save a model version |
+| GET | `/api/v1/model/status` | Active model status |
+| GET | `/api/v1/model/list` | List versioned models and metadata |
+| GET | `/api/v1/model/info` | Active model type, dataset, treatment, outcome, and feature metadata |
+| GET | `/api/v1/model/ite?dataset_id=...` | Estimate effects for the compatible active dataset |
+| GET | `/api/v1/model/uplift-data?dataset_id=...` | Return scores and observed data for the compatible active dataset |
+| POST | `/api/v1/allocation/optimize` | Optimize and persist a binary allocation |
+| GET | `/api/v1/allocation/{allocation_id}` | Retrieve, filter, sort, and paginate prescription rows |
+| GET | `/api/v1/allocation/{allocation_id}/export` | Download the full prescription CSV |
+| POST | `/api/v1/archive-campaign/train` | Run the separate local retail archive analysis |
+| GET | `/api/v1/archive-campaign/report` | Read the saved archive-campaign report |
+| GET | `/api/v1/archive-campaign/scores` | Filter and page through archive-campaign scores |
 
 Common API errors include:
 

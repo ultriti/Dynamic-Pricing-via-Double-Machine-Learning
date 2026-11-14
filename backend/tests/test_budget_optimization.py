@@ -6,7 +6,7 @@ from fastapi.testclient import TestClient
 from pathlib import Path
 import importlib
 
-from backend.budget_optimization import optimize_allocation
+from backend.services.allocation import optimize_allocation
 
 
 def test_optimizer_selects_best_binary_allocation_without_exceeding_budget():
@@ -89,6 +89,10 @@ def test_allocation_api_saves_retrievable_results_and_csv(tmp_path, monkeypatch)
     backend_path = str(Path(__file__).resolve().parents[1])
     monkeypatch.syspath_prepend(backend_path)
     main = importlib.import_module("main")
+    allocations = importlib.import_module("api.v1.controllers.allocations")
+    causal = importlib.import_module("api.v1.controllers.causal")
+    constants = importlib.import_module("config.constants")
+    default_features = constants.DEFAULT_FEATURE_COLUMNS
 
     frame = pd.DataFrame(
         {
@@ -110,20 +114,20 @@ def test_allocation_api_saves_retrievable_results_and_csv(tmp_path, monkeypatch)
             return features["recency"].to_numpy(dtype=float) / 10
 
     dataset_id = "allocation-test"
-    monkeypatch.setattr(main, "load_dataset", lambda _: (dataset_id, frame))
+    monkeypatch.setattr(allocations, "load_dataset", lambda _: (dataset_id, frame))
     monkeypatch.setattr(
-        main,
+        allocations,
         "load_model",
         lambda: (
             FakeModel(),
-            main.DEFAULT_FEATURE_COLUMNS,
+            default_features,
             None,
             {
                 "dataset_id": dataset_id,
-                "feature_columns": main.DEFAULT_FEATURE_COLUMNS,
+                "feature_columns": default_features,
                 "feature_schema": {
                     column: str(frame[column].dtype)
-                    for column in main.DEFAULT_FEATURE_COLUMNS
+                    for column in default_features
                 },
                 "outcome": "conversion",
                 "treatment_definition": "Womens E-Mail (T=1) vs No E-Mail (T=0)",
@@ -132,12 +136,12 @@ def test_allocation_api_saves_retrievable_results_and_csv(tmp_path, monkeypatch)
     )
     allocation_dir = tmp_path / "allocations"
     allocation_dir.mkdir()
-    monkeypatch.setattr(main, "ALLOCATION_DIR", allocation_dir)
-    monkeypatch.setattr(main, "active_model_path", lambda: tmp_path / "model.joblib")
+    monkeypatch.setattr(allocations, "ALLOCATION_DIR", allocation_dir)
+    monkeypatch.setattr(allocations, "active_model_path", lambda: tmp_path / "model.joblib")
     client = TestClient(main.app)
 
     optimized = client.post(
-        "/api/allocation/optimize",
+        "/api/v1/allocation/optimize",
         json={
             "dataset_id": dataset_id,
             "budget": 10,
@@ -154,10 +158,10 @@ def test_allocation_api_saves_retrievable_results_and_csv(tmp_path, monkeypatch)
     assert response["summary"]["customers_selected"] == 1
     allocation_id = response["allocation_id"]
     selected_rows = client.get(
-        f"/api/allocation/{allocation_id}",
+        f"/api/v1/allocation/{allocation_id}",
         params={"selected_only": True, "limit": 10},
     )
-    csv = client.get(f"/api/allocation/{allocation_id}/export")
+    csv = client.get(f"/api/v1/allocation/{allocation_id}/export")
 
     assert selected_rows.status_code == 200
     assert selected_rows.json()["total_customers"] == 1
@@ -166,18 +170,18 @@ def test_allocation_api_saves_retrievable_results_and_csv(tmp_path, monkeypatch)
     assert "customer_id" in csv.text
 
     monkeypatch.setattr(
-        main,
+        allocations,
         "load_model",
         lambda: (
             FakeModel(),
-            main.DEFAULT_FEATURE_COLUMNS,
+            default_features,
             None,
             {
                 "dataset_id": "different-dataset",
-                "feature_columns": main.DEFAULT_FEATURE_COLUMNS,
+                "feature_columns": default_features,
                 "feature_schema": {
                     column: str(frame[column].dtype)
-                    for column in main.DEFAULT_FEATURE_COLUMNS
+                    for column in default_features
                 },
                 "outcome": "conversion",
                 "treatment_definition": "Womens E-Mail (T=1) vs No E-Mail (T=0)",
@@ -185,7 +189,7 @@ def test_allocation_api_saves_retrievable_results_and_csv(tmp_path, monkeypatch)
         ),
     )
     incompatible = client.post(
-        "/api/allocation/optimize",
+        "/api/v1/allocation/optimize",
         json={
             "dataset_id": dataset_id,
             "budget": 10,
@@ -199,24 +203,30 @@ def test_training_endpoint_persists_versioned_model_metadata(tmp_path, monkeypat
     backend_path = str(Path(__file__).resolve().parents[1])
     monkeypatch.syspath_prepend(backend_path)
     main = importlib.import_module("main")
+    causal = importlib.import_module("api.v1.controllers.causal")
+    models = importlib.import_module("api.v1.controllers.models")
+    default_features = importlib.import_module(
+        "config.constants"
+    ).DEFAULT_FEATURE_COLUMNS
     frame = pd.DataFrame(
         {
-            **{feature: [1, 2] for feature in main.DEFAULT_FEATURE_COLUMNS},
+            **{feature: [1, 2] for feature in default_features},
             "segment": ["Womens E-Mail", "No E-Mail"],
             "conversion": [1, 0],
         }
     )
     dataset_id = "version-test"
 
-    monkeypatch.setattr(main, "load_dataset", lambda _: (dataset_id, frame))
-    monkeypatch.setattr(main, "MODEL_VERSIONS_DIR", tmp_path / "versions")
+    monkeypatch.setattr(causal, "load_dataset", lambda _: (dataset_id, frame))
+    monkeypatch.setattr(causal, "MODEL_VERSIONS_DIR", tmp_path / "versions")
+    monkeypatch.setattr(models, "MODEL_VERSIONS_DIR", tmp_path / "versions")
     monkeypatch.setattr(
-        main,
+        causal,
         "train_dml_analysis",
         lambda *_: {
             "_model": {"estimator": "test"},
             "_preprocessor": {"transformer": "test"},
-            "_feature_columns": main.DEFAULT_FEATURE_COLUMNS,
+            "_feature_columns": default_features,
             "customers": [],
             "estimator": "EconML CausalForestDML",
             "treatment": "Womens E-Mail (T=1) vs No E-Mail (T=0)",
@@ -229,7 +239,7 @@ def test_training_endpoint_persists_versioned_model_metadata(tmp_path, monkeypat
     client = TestClient(main.app)
 
     response = client.post(
-        "/api/causal/train", params={"dataset_id": dataset_id}
+        "/api/v1/causal/train", params={"dataset_id": dataset_id}
     )
 
     assert response.status_code == 200
@@ -240,5 +250,5 @@ def test_training_endpoint_persists_versioned_model_metadata(tmp_path, monkeypat
     assert metadata_path.is_file()
     metadata = json.loads(metadata_path.read_text(encoding="utf-8"))
     assert metadata["dataset_id"] == dataset_id
-    assert metadata["feature_columns"] == main.DEFAULT_FEATURE_COLUMNS
-    assert client.get("/api/model/list").json()["total"] == 1
+    assert metadata["feature_columns"] == default_features
+    assert client.get("/api/v1/model/list").json()["total"] == 1

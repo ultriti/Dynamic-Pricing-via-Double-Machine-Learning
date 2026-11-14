@@ -6,11 +6,11 @@ const api = axios.create({
 });
 
 export const optimizeCustomerAllocation = async (configuration) =>
-(await api.post("/api/allocation/optimize", configuration)).data;
+(await api.post("/api/v1/allocation/optimize", configuration)).data;
 
 export const fetchAllocationResult = async (allocationId, options = {}) =>
 (
-  await api.get(`/api/allocation/${encodeURIComponent(allocationId)}`, {
+  await api.get(`/api/v1/allocation/${encodeURIComponent(allocationId)}`, {
     params: options,
   })
 ).data;
@@ -18,7 +18,7 @@ export const fetchAllocationResult = async (allocationId, options = {}) =>
 export const downloadAllocationCsv = async (allocationId) =>
 (
   await api.get(
-    `/api/allocation/${encodeURIComponent(allocationId)}/export`,
+    `/api/v1/allocation/${encodeURIComponent(allocationId)}/export`,
     { responseType: "blob" },
   )
 ).data;
@@ -40,12 +40,12 @@ export const setActiveDatasetId = (datasetId) => {
 api.interceptors.request.use((config) => {
   const datasetScoped =
     (config.method === "get" &&
-      ((config.url?.startsWith("/api/dataset/") &&
-        config.url !== "/api/dataset/list") ||
-        config.url === "/api/causal/identify" ||
-        config.url === "/api/model/ite" ||
-        config.url === "/api/model/uplift-data")) ||
-    (config.method === "post" && config.url === "/api/causal/train");
+      ((config.url?.startsWith("/api/v1/dataset/") &&
+        config.url !== "/api/v1/dataset/list") ||
+        config.url === "/api/v1/causal/identify" ||
+        config.url === "/api/v1/model/ite" ||
+        config.url === "/api/v1/model/uplift-data")) ||
+    (config.method === "post" && config.url === "/api/v1/causal/train");
   const datasetId = window.localStorage.getItem(ACTIVE_DATASET_KEY);
 
   if (datasetScoped && datasetId) {
@@ -70,87 +70,87 @@ export const getApiErrorMessage = (error) => {
   return error.message || "The request could not be completed.";
 };
 
-export const checkApiHealth = async () => (await api.get("/api/health")).data;
+export const checkApiHealth = async () => (await api.get("/api/v1/health")).data;
 
 export const uploadDataset = async (file) => {
   const formData = new FormData();
   formData.append("file", file);
-  const { data } = await api.post("/api/dataset/upload", formData);
+  const { data } = await api.post("/api/v1/dataset/upload", formData);
   setActiveDatasetId(data.dataset_id);
   return data;
 };
 
 export const fetchDatasetList = async () =>
-  (await api.get("/api/dataset/list")).data;
+  (await api.get("/api/v1/dataset/list")).data;
 
 export const fetchCausalDag = async () =>
-  (await api.get("/api/causal/dag")).data;
+  (await api.get("/api/v1/causal/dag")).data;
 
 export const identifyCausalEffect = async (datasetId) =>
-  (await api.get("/api/causal/identify", { params: { dataset_id: datasetId } }))
+  (await api.get("/api/v1/causal/identify", { params: { dataset_id: datasetId } }))
     .data;
 
 export const trainCausalModel = async (datasetId) =>
-  (await api.post("/api/causal/train", null, {
+  (await api.post("/api/v1/causal/train", null, {
     params: { dataset_id: datasetId },
   })).data;
 
 export const fetchDatasetDetails = async (datasetId) =>
   (
-    await api.get("/api/dataset/inspect", {
+    await api.get("/api/v1/dataset/inspect", {
       params: { dataset_id: datasetId },
     })
   ).data;
 
 export const fetchDatasetPreview = async () =>
-  (await api.get("/api/dataset/preview")).data;
+  (await api.get("/api/v1/dataset/preview")).data;
 
 export const fetchDatasetSummary = async () =>
-  (await api.get("/api/dataset/summary")).data;
+  (await api.get("/api/v1/dataset/summary")).data;
 
 export const fetchColumnStatistics = async () =>
-  (await api.get("/api/dataset/columns")).data;
+  (await api.get("/api/v1/dataset/columns")).data;
 
 export const fetchValueCounts = async (column) =>
-  (await api.get(`/api/dataset/value-counts/${encodeURIComponent(column)}`)).data;
+  (await api.get(`/api/v1/dataset/value-counts/${encodeURIComponent(column)}`)).data;
 
 export const fetchColumnDistribution = async (column) =>
   (
     await api.get(
-      `/api/dataset/distribution/${encodeURIComponent(column)}`,
+      `/api/v1/dataset/distribution/${encodeURIComponent(column)}`,
     )
   ).data;
 
 export const fetchCorrelationMatrix = async () =>
-  (await api.get("/api/dataset/correlation")).data;
+  (await api.get("/api/v1/dataset/correlation")).data;
 
 export const fetchScatterPlot = async (x, y, sample = 500) =>
   (
-    await api.get("/api/dataset/scatter", {
+    await api.get("/api/v1/dataset/scatter", {
       params: { x, y, sample },
     })
   ).data;
 
 export const fetchModelStatus = async () =>
-  (await api.get("/api/model/status")).data;
+  (await api.get("/api/v1/model/status")).data;
 
 export const fetchModelList = async () =>
-  (await api.get("/api/model/list")).data;
+  (await api.get("/api/v1/model/list")).data;
 
 export const fetchModelInfo = async () =>
-  (await api.get("/api/model/info")).data;
+  (await api.get("/api/v1/model/info")).data;
 
 export const fetchModelPredictions = async () =>
-  (await api.get("/api/model/ite")).data;
+  (await api.get("/api/v1/model/ite")).data;
 
 export const fetchUpliftData = async () =>
-  (await api.get("/api/model/uplift-data")).data;
+  (await api.get("/api/v1/model/uplift-data")).data;
 
 export const trainArchiveCampaignModel = async () =>
-  (await api.post("/api/archive-campaign/train")).data;
+  (await api.post("/api/v1/archive-campaign/train")).data;
 
 export const fetchArchiveCampaignReport = async () =>
-  (await api.get("/api/archive-campaign/report")).data;
+  (await api.get("/api/v1/archive-campaign/report")).data;
 
 export const fetchArchiveCampaignScores = async ({
   offset = 0,
@@ -159,7 +159,7 @@ export const fetchArchiveCampaignScores = async ({
   query,
 } = {}) =>
   (
-    await api.get("/api/archive-campaign/scores", {
+    await api.get("/api/v1/archive-campaign/scores", {
       params: { offset, limit, minimum_effect: minimumEffect, query },
     })
   ).data;

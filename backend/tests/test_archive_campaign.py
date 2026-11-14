@@ -1,7 +1,7 @@
 import numpy as np
 import pandas as pd
 
-from backend.archive_campaign import (
+from backend.services.archive_campaign import (
     _propensity_matching,
     _unobserved_confounder_sensitivity,
     _uplift_evaluation,

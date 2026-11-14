@@ -2,12 +2,12 @@ import numpy as np
 import pandas as pd
 import networkx as nx
 
-from backend.causal_engine_exp import (
+from backend.services.causal import (
     _dowhy_refutation_audit,
     _uplift_evaluation,
     train_dml_analysis,
 )
-from backend.dowhy_compat import load_causal_model
+from backend.services.dowhy_compat import load_causal_model
 
 
 def test_dowhy_identification_supports_networkx_without_legacy_api(monkeypatch):
@@ -63,7 +63,7 @@ def test_dowhy_estimation_failure_is_reported_in_audit(monkeypatch):
             raise KeyError(0)
 
     monkeypatch.setattr(
-        "backend.dowhy_compat.load_causal_model",
+        "backend.services.dowhy_compat.load_causal_model",
         lambda: BrokenCausalModel,
     )
 
